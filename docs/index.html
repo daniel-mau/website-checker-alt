@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Hostel-Checker</title>
+<style>
+  :root {
+    --bg: #f4f2ec; --card: #ffffff; --ink: #1d2327; --muted: #5f6b72; --line: #e2ded4;
+    --accent: #0f5c63; --accent-ink: #ffffff;
+    --ok: #1f7a4d; --ok-bg: #e5f4ec; --wait: #4b5a63; --wait-bg: #eceff1;
+    --warn: #a35a06; --warn-bg: #fbf0df; --off: #6b6b6b; --off-bg: #ededed;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121618; --card: #1b2124; --ink: #e9eef0; --muted: #9aa8ae; --line: #2b3337;
+      --accent: #4fb3b8; --accent-ink: #0b1314;
+      --ok: #5fd39a; --ok-bg: #16302a; --wait: #b8c4ca; --wait-bg: #232b2f;
+      --warn: #f0b35c; --warn-bg: #33281a; --off: #a0a0a0; --off-bg: #262626;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; padding-top: max(20px, env(safe-area-inset-top)); }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  h1 { font-size: 1.05rem; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); margin: 0; font-weight: 600; }
+  h2 { font-size: 1rem; margin: 0 0 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+  .hero { padding: 22px 18px; }
+  .hero .label { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .hero .big { font-size: 1.9rem; font-weight: 700; line-height: 1.15; margin: 4px 0 6px; }
+  .hero .sub { color: var(--muted); }
+  .hero.ok { background: var(--ok-bg); border-color: transparent; } .hero.ok .label, .hero.ok .big { color: var(--ok); }
+  .hero.wait { background: var(--wait-bg); border-color: transparent; } .hero.wait .label { color: var(--wait); }
+  .hero.warn { background: var(--warn-bg); border-color: transparent; } .hero.warn .label, .hero.warn .big { color: var(--warn); }
+  .hero.off { background: var(--off-bg); border-color: transparent; } .hero.off .label { color: var(--off); }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 16px; }
+  .fact { background: color-mix(in srgb, var(--card) 70%, transparent); border-radius: 10px; padding: 10px 12px; }
+  .fact .k { font-size: .75rem; color: var(--muted); }
+  .fact .v { font-weight: 600; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font: inherit; font-weight: 600; font-size: .95rem; padding: 10px 14px; border-radius: 10px;
+    cursor: pointer; text-decoration: none; min-height: 44px;
+  }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero .row { margin-top: 16px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
+  dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+  ul.list { list-style: none; margin: 0; padding: 0; }
+  ul.list li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+  ul.list li:first-child { border-top: 0; }
+  ul.list .when { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: middle; background: var(--muted); }
+  .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.run { background: var(--accent); }
+  form { display: grid; gap: 14px; }
+  label { display: grid; gap: 6px; font-size: .9rem; font-weight: 600; }
+  label small { font-weight: 400; color: var(--muted); }
+  input, select {
+    font: inherit; font-weight: 400; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 44px; width: 100%;
+  }
+  input:disabled, select:disabled { opacity: .6; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px) { .grid3 { grid-template-columns: 1fr 1fr; } }
+  .note { font-size: .88rem; color: var(--muted); }
+  .lock { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 12px; font-size: .9rem; }
+  .muted { color: var(--muted); }
+  details summary { cursor: pointer; font-weight: 600; }
+  details ol { padding-left: 20px; margin: 10px 0; }
+  details li { margin: 4px 0; }
+  code { font-size: .85em; background: var(--bg); padding: 1px 5px; border-radius: 5px; }
+  #toast {
+    position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: .92rem;
+    opacity: 0; pointer-events: none; transition: opacity .2s; max-width: calc(100% - 32px);
+  }
+  #toast.show { opacity: 1; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Hostel-Checker</h1>
+    <button class="btn" id="reload" type="button" aria-label="Neu laden">↻ Aktualisieren</button>
+  </header>
+
+  <section class="card hero wait" id="hero" aria-live="polite">
+    <div class="label" id="heroLabel">Lade …</div>
+    <div class="big" id="heroTitle">–</div>
+    <div class="sub" id="heroSub"></div>
+    <div class="facts">
+      <div class="fact"><div class="k">Letzte Prüfung</div><div class="v" id="factLast">–</div></div>
+      <div class="fact"><div class="k">Nächste Prüfung</div><div class="v" id="factNext">–</div></div>
+      <div class="fact"><div class="k">Status seit</div><div class="v" id="factSince">–</div></div>
+    </div>
+    <div class="row">
+      <a class="btn primary" id="bookLink" href="#" target="_blank" rel="noopener">Auf Hostelworld öffnen</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Das wird überwacht</h2>
+    <dl>
+      <dt>Hostel</dt><dd id="wName">–</dd>
+      <dt>Zeitraum</dt><dd id="wStay">–</dd>
+      <dt>Takt</dt><dd id="wInterval">–</dd>
+      <dt>Erinnerung</dt><dd id="wRemind">–</dd>
+      <dt>Endet</dt><dd id="wEnd">–</dd>
+      <dt>Push an</dt><dd>ntfy-Thema (als Secret hinterlegt)</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Aktionen</h2>
+    <div class="row">
+      <button class="btn" id="actCheck" type="button" data-needs-token>Jetzt prüfen</button>
+      <button class="btn" id="actTest" type="button" data-needs-token>Test-Push senden</button>
+      <button class="btn" id="actPause" type="button" data-needs-token>Pausieren</button>
+    </div>
+    <p class="note" id="actNote"></p>
+  </section>
+
+  <section class="card">
+    <h2>Einstellungen</h2>
+    <div class="lock" id="lockNote" hidden>Zum Ändern unten bei „Zugang“ einmalig deinen GitHub-Schlüssel eintragen.</div>
+    <form id="settings" novalidate>
+      <label>Hostel-Name
+        <input id="fName" required maxlength="80">
+      </label>
+      <label>Hostelworld-Link <small>Link zur Unterkunft. Daten und Gäste werden automatisch ergänzt.</small>
+        <input id="fUrl" type="url" required inputmode="url" autocomplete="off">
+      </label>
+      <div class="grid3">
+        <label>Anreise <input id="fIn" type="date" required></label>
+        <label>Abreise <input id="fOut" type="date" required></label>
+        <label>Gäste <input id="fGuests" type="number" min="1" max="12" required></label>
+      </div>
+      <div class="grid2">
+        <label>Prüfen alle
+          <select id="fInterval">
+            <option value="10">10 Minuten</option>
+            <option value="15">15 Minuten</option>
+            <option value="30">30 Minuten</option>
+            <option value="60">60 Minuten</option>
+          </select>
+        </label>
+        <label>Erinnern, solange frei
+          <select id="fRemind">
+            <option value="30">alle 30 Minuten</option>
+            <option value="60">jede Stunde</option>
+            <option value="120">alle 2 Stunden</option>
+            <option value="0">nie</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <button class="btn primary" type="submit" id="saveBtn" data-needs-token>Speichern</button>
+      </div>
+      <p class="note">Nach dem Speichern startet die nächste Prüfung mit den neuen Werten. Bei neuen Daten oder neuem Hostel bekommst du eine Bestätigung aufs Handy.</p>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Letzte Prüfungen</h2>
+    <ul class="list" id="runs"><li class="muted">Lade …</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Verlauf</h2>
+    <ul class="list" id="history"><li class="muted">Lade …</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Zugang</h2>
+    <p class="note" id="tokenState">Nur lesen. Zum Ändern brauchst du einen GitHub-Schlüssel.</p>
+    <form id="tokenForm">
+      <label>GitHub-Schlüssel (Fine-grained token)
+        <input id="fToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:400">
+        <input id="fRemember" type="checkbox" checked style="width:auto;min-height:0"> Auf diesem Gerät merken
+      </label>
+      <div class="row">
+        <button class="btn primary" type="submit">Schlüssel verwenden</button>
+        <button class="btn" type="button" id="tokenClear">Schlüssel entfernen</button>
+      </div>
+    </form>
+    <details style="margin-top:14px">
+      <summary>So erstellst du den Schlüssel (2 Minuten)</summary>
+      <ol>
+        <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Neuen Fine-grained token anlegen</a></li>
+        <li>Name z. B. <code>website-checker</code>, Ablauf z. B. 30 Tage</li>
+        <li>Repository access: <b>Only select repositories</b> → <code>website-checker</code></li>
+        <li>Permissions → Repository: <b>Contents</b>, <b>Actions</b> und <b>Workflows</b> je auf <b>Read and write</b></li>
+        <li>Generate token, kopieren und hier einfügen</li>
+      </ol>
+      <p class="note">Der Schlüssel wird nur in diesem Browser gespeichert und nie ins Repo geschrieben. Er kann nur dieses eine Repo ändern. Teile ihn mit niemandem und lösche ihn bei GitHub, wenn du ihn nicht mehr brauchst.</p>
+    </details>
+  </section>
+
+  <p class="note" id="footer"></p>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  // --- Repo bestimmen -------------------------------------------------------
+  const FALLBACK = { owner: "daniel-mau", repo: "website-checker" };
+  const host = location.hostname.match(/^([^.]+)\.github\.io$/i);
+  const seg = location.pathname.split("/").filter(Boolean)[0];
+  const OWNER = host ? host[1] : FALLBACK.owner;
+  const REPO = host && seg ? seg : FALLBACK.repo;
+  const WF = "hostel-checker.yml";
+  const WF_PATH = ".github/workflows/" + WF;
+  const API = "https://api.github.com";
+  const REPO_URL = `https://github.com/${OWNER}/${REPO}`;
+  const TOKEN_KEY = "hostel-checker-token";
+
+  const $ = (id) => document.getElementById(id);
+  const files = {};   // {config:{sha,text,data}, workflow:{sha,text}}
+  let wfInfo = null;
+  let token = null;
+  let lastRuns = [];
+
+  // --- Hilfen ---------------------------------------------------------------
+  const store = {
+    get() { try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } },
+    set(v) { try { localStorage.setItem(TOKEN_KEY, v); } catch {} },
+    clear() { try { localStorage.removeItem(TOKEN_KEY); } catch {} },
+  };
+
+  const toast = (msg, ms = 3500) => {
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), ms);
+  };
+
+  const b64decode = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+  const b64encode = (s) => { let bin = ""; new TextEncoder().encode(s).forEach((b) => { bin += String.fromCharCode(b); }); return btoa(bin); };
+
+  const fmtDateTime = (d) => new Date(d).toLocaleString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const fmtDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+  const ago = (d) => {
+    const min = Math.round((Date.now() - new Date(d).getTime()) / 60000);
+    if (min < 1) return "gerade eben";
+    if (min < 60) return `vor ${min} Min.`;
+    const h = Math.round(min / 60);
+    if (h < 48) return `vor ${h} Std.`;
+    return `vor ${Math.round(h / 24)} Tagen`;
+  };
+
+  async function gh(path, opts = {}) {
+    const headers = { Accept: "application/vnd.github+json" };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (opts.body) headers["Content-Type"] = "application/json";
+    const res = await fetch(API + path, { ...opts, headers, cache: "no-store" });
+    if (!res.ok) {
+      let msg = res.statusText;
+      try { msg = (await res.json()).message || msg; } catch {}
+      if (res.status === 403 && /rate limit/i.test(msg)) msg = "GitHub-Abrufgrenze erreicht. Mit Schlüssel gibt es mehr Abrufe, sonst in einer Stunde erneut versuchen.";
+      const err = new Error(msg); err.status = res.status; throw err;
+    }
+    return res.status === 204 ? null : res.json();
+  }
+
+  async function getFile(path) {
+    const f = await gh(`/repos/${OWNER}/${REPO}/contents/${path}?ref=main`);
+    return { sha: f.sha, text: b64decode(f.content) };
+  }
+
+  async function putFile(path, text, sha, message) {
+    return gh(`/repos/${OWNER}/${REPO}/contents/${path}`, {
+      method: "PUT", body: JSON.stringify({ message, content: b64encode(text), sha, branch: "main" }),
+    });
+  }
+
+  const checkUrl = (c) => `${String(c.hostel_url || "").split(/[?#]/)[0]}?from=${c.check_in}&to=${c.check_out}&guests=${c.guests}`;
+  const cronToMinutes = (cron) => {
+    if (!cron) return null;
+    const m = cron.match(/^\*\/(\d+)\s/); if (m) return +m[1];
+    if (/^\d+\s+\*\s/.test(cron)) return 60;
+    return null;
+  };
+  const minutesToCron = (m) => (m >= 60 ? "0 * * * *" : `*/${m} * * * *`);
+  const intervalLabel = (m) => (m ? (m >= 60 ? "stündlich" : `alle ${m} Minuten`) : "unbekannt");
+
+  // --- Laden ----------------------------------------------------------------
+  async function load() {
+    $("reload").disabled = true;
+    const results = await Promise.allSettled([
+      getFile("config.json"),
+      getFile("state.json"),
+      getFile(WF_PATH),
+      gh(`/repos/${OWNER}/${REPO}/actions/workflows/${WF}`),
+      gh(`/repos/${OWNER}/${REPO}/actions/workflows/${WF}/runs?per_page=12`),
+      gh(`/repos/${OWNER}/${REPO}/commits?path=state.json&per_page=12`),
+    ]);
+    $("reload").disabled = false;
+    const [cfgR, stateR, wfFileR, wfR, runsR, histR] = results;
+    const firstErr = results.find((r) => r.status === "rejected");
+    if (firstErr && results.every((r) => r.status === "rejected")) {
+      setHero("warn", "Keine Verbindung", "Daten nicht ladbar", firstErr.reason.message);
+      return;
+    }
+
+    let cfg = null;
+    if (cfgR.status === "fulfilled") {
+      try { cfg = JSON.parse(cfgR.value.text); files.config = { ...cfgR.value, data: cfg }; } catch { cfg = null; }
+    }
+    let state = null;
+    if (stateR.status === "fulfilled") { try { state = JSON.parse(stateR.value.text); } catch {} }
+    let cron = null;
+    if (wfFileR.status === "fulfilled") {
+      files.workflow = wfFileR.value;
+      const m = wfFileR.value.text.match(/cron:\s*"([^"]+)"/); cron = m ? m[1] : null;
+    }
+    wfInfo = wfR.status === "fulfilled" ? wfR.value : null;
+    lastRuns = runsR.status === "fulfilled" ? runsR.value.workflow_runs || [] : [];
+    const commits = histR.status === "fulfilled" ? histR.value : [];
+    const intervalMin = cronToMinutes(cron);
+
+    renderHero(cfg, state, intervalMin);
+    renderWatch(cfg, intervalMin);
+    renderForm(cfg, intervalMin);
+    renderRuns(lastRuns);
+    renderHistory(commits);
+    renderActions();
+    $("footer").innerHTML = "";
+    const a = document.createElement("a"); a.href = REPO_URL; a.target = "_blank"; a.rel = "noopener"; a.textContent = `${OWNER}/${REPO} auf GitHub`;
+    $("footer").append("Stand: " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " · ", a);
+    if (firstErr) toast("Teilweise nicht geladen: " + firstErr.reason.message, 6000);
+  }
+
+  function setHero(kind, label, title, sub) {
+    const h = $("hero"); h.className = "card hero " + kind;
+    $("heroLabel").textContent = label; $("heroTitle").textContent = title; $("heroSub").textContent = sub || "";
+  }
+
+  function renderHero(cfg, state, intervalMin) {
+    const paused = wfInfo && wfInfo.state !== "active";
+    const ended = cfg && new Date(cfg.check_in + "T00:00:00") <= new Date();
+    const running = lastRuns.find((r) => r.status !== "completed");
+    const done = lastRuns.find((r) => r.status === "completed");
+    const status = state && state.status;
+    const fails = (state && state.fail_count) || 0;
+    const stay = cfg ? `${cfg.hostel_name} · ${fmtDate(cfg.check_in)} – ${fmtDate(cfg.check_out)}` : "";
+
+    if (paused) setHero("off", "Pausiert", "Überwachung pausiert", stay);
+    else if (ended) setHero("off", "Beendet", "Anreisetag erreicht", stay);
+    else if (status === "available") setHero("ok", "Bett frei", "Jetzt buchen!", (state.detail || "") + (stay ? " · " + stay : ""));
+    else if (fails >= 1) setHero("warn", "Prüfung gestört", `${fails} Fehlversuch${fails > 1 ? "e" : ""} in Folge`, (state.detail || "") + " Zuletzt bekannt: " + (status === "sold_out" ? "ausgebucht" : "unbekannt"));
+    else if (status === "sold_out") setHero("wait", "Wird überwacht", "Ausgebucht", stay);
+    else setHero("wait", "Wartet", "Noch keine Prüfung", stay);
+
+    $("factLast").textContent = running ? "läuft gerade …" : done ? ago(done.updated_at) : "–";
+    if (done && intervalMin && !paused && !ended) {
+      const next = new Date(new Date(done.created_at).getTime() + intervalMin * 60000);
+      const mins = Math.round((next - Date.now()) / 60000);
+      $("factNext").textContent = mins <= 0 ? "jeden Moment" : `in ca. ${mins} Min.`;
+    } else $("factNext").textContent = paused ? "pausiert" : "–";
+    $("factSince").textContent = state && state.since ? fmtDateTime(state.since) : "–";
+    $("bookLink").href = cfg ? checkUrl(cfg) : "#";
+  }
+
+  function renderWatch(cfg, intervalMin) {
+    if (!cfg) return;
+    $("wName").textContent = cfg.hostel_name;
+    $("wStay").textContent = `${fmtDate(cfg.check_in)} – ${fmtDate(cfg.check_out)}, ${cfg.guests} ${cfg.guests == 1 ? "Person" : "Personen"}`;
+    $("wInterval").textContent = intervalLabel(intervalMin) + " (GitHub startet oft einige Minuten später)";
+    const r = +cfg.remind_minutes;
+    $("wRemind").textContent = r > 0 ? (r === 60 ? "solange frei, jede Stunde" : `solange frei, alle ${r > 60 ? r / 60 + " Std." : r + " Min."}`) : "keine, nur einmal bei Freiwerden";
+    $("wEnd").textContent = `automatisch am ${fmtDate(cfg.check_in)}`;
+  }
+
+  function renderForm(cfg, intervalMin) {
+    if (!cfg || document.activeElement && $("settings").contains(document.activeElement)) return;
+    $("fName").value = cfg.hostel_name || "";
+    $("fUrl").value = String(cfg.hostel_url || "").split(/[?#]/)[0];
+    $("fIn").value = cfg.check_in || "";
+    $("fOut").value = cfg.check_out || "";
+    $("fGuests").value = cfg.guests || 1;
+    if (intervalMin) $("fInterval").value = String(intervalMin);
+    $("fRemind").value = String(cfg.remind_minutes ?? 60);
+  }
+
+  function renderRuns(runs) {
+    const ul = $("runs"); ul.innerHTML = "";
+    if (!runs.length) { ul.innerHTML = '<li class="muted">Noch keine Läufe.</li>'; return; }
+    runs.slice(0, 8).forEach((r) => {
+      const li = document.createElement("li");
+      const left = document.createElement("span");
+      const dot = document.createElement("span"); dot.className = "dot";
+      let text;
+      if (r.status !== "completed") { dot.classList.add("run"); text = "läuft"; }
+      else if (r.conclusion === "success") { dot.classList.add("ok"); text = "geprüft"; }
+      else { dot.classList.add("warn"); text = r.conclusion === "cancelled" ? "abgebrochen" : "technischer Fehler"; }
+      const a = document.createElement("a"); a.href = r.html_url; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = text + (r.event === "schedule" ? "" : " (manuell)");
+      left.append(dot, a);
+      const when = document.createElement("span"); when.className = "when"; when.textContent = fmtDateTime(r.created_at);
+      li.append(left, when); ul.append(li);
+    });
+  }
+
+  function renderHistory(commits) {
+    const ul = $("history"); ul.innerHTML = "";
+    const labels = { available: "Bett frei", sold_out: "ausgebucht", error: "Fehler" };
+    const items = commits.map((c) => {
+      const msg = (c.commit && c.commit.message || "").split("\n")[0];
+      const m = msg.match(/^Status:\s*(\w+)\s*\|?\s*(.*)$/);
+      return { when: c.commit.author.date, status: m ? m[1] : null, text: m ? (labels[m[1]] || m[1]) + (m[2] ? " – " + m[2] : "") : msg, url: c.html_url };
+    }).filter((i) => i.text);
+    if (!items.length) { ul.innerHTML = '<li class="muted">Noch keine Statusänderungen.</li>'; return; }
+    items.slice(0, 8).forEach((i) => {
+      const li = document.createElement("li");
+      const left = document.createElement("span");
+      const dot = document.createElement("span"); dot.className = "dot" + (i.status === "available" ? " ok" : i.status === "error" ? " warn" : "");
+      left.append(dot, document.createTextNode(i.text));
+      const when = document.createElement("span"); when.className = "when"; when.textContent = fmtDateTime(i.when);
+      li.append(left, when); ul.append(li);
+    });
+  }
+
+  function renderActions() {
+    const can = !!token;
+    document.querySelectorAll("[data-needs-token]").forEach((b) => { b.disabled = !can; });
+    document.querySelectorAll("#settings input, #settings select").forEach((i) => { i.disabled = !can; });
+    $("lockNote").hidden = can;
+    const paused = wfInfo && wfInfo.state !== "active";
+    $("actPause").textContent = paused ? "Fortsetzen" : "Pausieren";
+    $("actNote").textContent = can ? "" : "Aktionen brauchen einen Schlüssel (siehe „Zugang“).";
+  }
+
+  // --- Aktionen -------------------------------------------------------------
+  async function dispatch(testPush) {
+    await gh(`/repos/${OWNER}/${REPO}/actions/workflows/${WF}/dispatches`, {
+      method: "POST", body: JSON.stringify({ ref: "main", inputs: { test_push: testPush ? "true" : "false" } }),
+    });
+  }
+
+  async function guarded(btn, fn) {
+    btn.disabled = true;
+    try { await fn(); } catch (e) { toast("Fehler: " + e.message, 6000); }
+    finally { btn.disabled = !token; }
+  }
+
+  $("actCheck").addEventListener("click", (e) => guarded(e.currentTarget, async () => {
+    await dispatch(false); toast("Prüfung gestartet. Ergebnis in ca. 2 Minuten."); setTimeout(load, 6000);
+  }));
+  $("actTest").addEventListener("click", (e) => guarded(e.currentTarget, async () => {
+    await dispatch(true); toast("Test-Push kommt in ca. 1–2 Minuten."); setTimeout(load, 6000);
+  }));
+  $("actPause").addEventListener("click", (e) => guarded(e.currentTarget, async () => {
+    const paused = wfInfo && wfInfo.state !== "active";
+    await gh(`/repos/${OWNER}/${REPO}/actions/workflows/${WF}/${paused ? "enable" : "disable"}`, { method: "PUT" });
+    toast(paused ? "Überwachung läuft wieder." : "Überwachung pausiert."); await load();
+  }));
+
+  $("settings").addEventListener("submit", (e) => {
+    e.preventDefault();
+    guarded($("saveBtn"), async () => {
+      const url = $("fUrl").value.trim().split(/[?#]/)[0];
+      const cfg = {
+        hostel_name: $("fName").value.trim(),
+        hostel_url: url,
+        check_in: $("fIn").value,
+        check_out: $("fOut").value,
+        guests: parseInt($("fGuests").value, 10),
+        remind_minutes: parseInt($("fRemind").value, 10),
+      };
+      const today = new Date().toISOString().slice(0, 10);
+      if (!cfg.hostel_name) throw new Error("Bitte einen Hostel-Namen angeben.");
+      if (!/^https:\/\/([a-z0-9-]+\.)*hostelworld\.com\/.*\/\d{3,}$/i.test(url)) throw new Error("Bitte einen Hostelworld-Link zu einer Unterkunft einfügen (endet mit der Hostel-Nummer).");
+      if (!cfg.check_in || !cfg.check_out || cfg.check_out <= cfg.check_in) throw new Error("Abreise muss nach der Anreise liegen.");
+      if (cfg.check_in <= today) throw new Error("Die Anreise muss in der Zukunft liegen.");
+      if (!(cfg.guests >= 1 && cfg.guests <= 12)) throw new Error("Gäste: 1 bis 12.");
+
+      let changed = false;
+      const before = files.config ? JSON.stringify(files.config.data) : "";
+      if (JSON.stringify(cfg) !== before) {
+        const fresh = await getFile("config.json");
+        await putFile("config.json", JSON.stringify(cfg, null, 2) + "\n", fresh.sha, `Einstellungen: ${cfg.hostel_name}, ${cfg.check_in} bis ${cfg.check_out}, ${cfg.guests} Gast/Gäste`);
+        changed = true;
+      }
+      const wantMin = parseInt($("fInterval").value, 10);
+      const wf = await getFile(WF_PATH);
+      const m = wf.text.match(/cron:\s*"([^"]+)"/);
+      if (m && cronToMinutes(m[1]) !== wantMin) {
+        const text = wf.text.replace(/cron:\s*"[^"]+"/, `cron: "${minutesToCron(wantMin)}"`);
+        await putFile(WF_PATH, text, wf.sha, `Takt: ${intervalLabel(wantMin)}`);
+        changed = true;
+      }
+      toast(changed ? "Gespeichert. Gilt ab der nächsten Prüfung." : "Keine Änderungen.");
+      if (changed) setTimeout(load, 1500);
+    });
+  });
+
+  // --- Zugang ---------------------------------------------------------------
+  async function applyToken(t, remember) {
+    token = t;
+    try {
+      const repo = await gh(`/repos/${OWNER}/${REPO}`);
+      if (repo.permissions && !repo.permissions.push) throw new Error("Schlüssel hat keine Schreibrechte für dieses Repo.");
+      if (remember) store.set(t);
+      $("tokenState").textContent = "Schlüssel aktiv. Du kannst Einstellungen ändern und Aktionen starten.";
+      $("fToken").value = "";
+      renderActions();
+      return true;
+    } catch (e) {
+      token = null; renderActions();
+      $("tokenState").textContent = "Schlüssel abgelehnt: " + e.message;
+      return false;
+    }
+  }
+
+  $("tokenForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const t = $("fToken").value.trim();
+    if (!t) return;
+    if (await applyToken(t, $("fRemember").checked)) { toast("Schlüssel aktiv."); load(); }
+  });
+  $("tokenClear").addEventListener("click", () => {
+    store.clear(); token = null; renderActions();
+    $("tokenState").textContent = "Schlüssel entfernt. Nur lesen.";
+    toast("Schlüssel von diesem Gerät entfernt.");
+  });
+  $("reload").addEventListener("click", load);
+
+  // --- Start ----------------------------------------------------------------
+  (async () => {
+    const saved = store.get();
+    if (saved) await applyToken(saved, false);
+    renderActions();
+    await load();
+    // Ohne Schlüssel erlaubt GitHub nur 60 Abrufe pro Stunde -> sparsam aktualisieren
+    setInterval(() => { if (!document.hidden) load(); }, token ? 2 * 60000 : 10 * 60000);
+  })();
+})();
+</script>
+</body>
+</html>
