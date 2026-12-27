@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Hostel-Checker</title>
+<title>Website-Checker</title>
 <style>
   :root {
     --bg: #f4f2ec; --card: #ffffff; --ink: #1d2327; --muted: #5f6b72; --line: #e2ded4;
     --accent: #0f5c63; --accent-ink: #ffffff;
-    --ok: #1f7a4d; --ok-bg: #e5f4ec; --wait: #4b5a63; --wait-bg: #eceff1;
-    --warn: #a35a06; --warn-bg: #fbf0df; --off: #6b6b6b; --off-bg: #ededed;
+    --ok: #1f7a4d; --ok-bg: #e5f4ec; --info: #1d4f91; --info-bg: #e6eefa;
+    --warn: #a35a06; --warn-bg: #fbf0df; --off: #6b6b6b; --off-bg: #ededed; --danger: #b3261e;
     --radius: 14px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #121618; --card: #1b2124; --ink: #e9eef0; --muted: #9aa8ae; --line: #2b3337;
       --accent: #4fb3b8; --accent-ink: #0b1314;
-      --ok: #5fd39a; --ok-bg: #16302a; --wait: #b8c4ca; --wait-bg: #232b2f;
-      --warn: #f0b35c; --warn-bg: #33281a; --off: #a0a0a0; --off-bg: #262626;
+      --ok: #5fd39a; --ok-bg: #16302a; --info: #8db8f2; --info-bg: #1a2535;
+      --warn: #f0b35c; --warn-bg: #33281a; --off: #a0a0a0; --off-bg: #262626; --danger: #ff8a80;
     }
   }
   * { box-sizing: border-box; }
@@ -27,41 +27,49 @@
     font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  main { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; padding-top: max(20px, env(safe-area-inset-top)); }
-  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-  h1 { font-size: 1.05rem; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); margin: 0; font-weight: 600; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; padding-top: max(20px, env(safe-area-inset-top)); }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+  h1 { font-size: 1.5rem; margin: 0; }
+  .lead { color: var(--muted); margin: 0 0 16px; font-size: .95rem; }
   h2 { font-size: 1rem; margin: 0 0 12px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
-  .hero { padding: 22px 18px; }
-  .hero .label { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
-  .hero .big { font-size: 1.9rem; font-weight: 700; line-height: 1.15; margin: 4px 0 6px; }
-  .hero .sub { color: var(--muted); }
-  .hero.ok { background: var(--ok-bg); border-color: transparent; } .hero.ok .label, .hero.ok .big { color: var(--ok); }
-  .hero.wait { background: var(--wait-bg); border-color: transparent; } .hero.wait .label { color: var(--wait); }
-  .hero.warn { background: var(--warn-bg); border-color: transparent; } .hero.warn .label, .hero.warn .big { color: var(--warn); }
-  .hero.off { background: var(--off-bg); border-color: transparent; } .hero.off .label { color: var(--off); }
-  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 16px; }
-  .fact { background: color-mix(in srgb, var(--card) 70%, transparent); border-radius: 10px; padding: 10px 12px; }
-  .fact .k { font-size: .75rem; color: var(--muted); }
-  .fact .v { font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     border: 1px solid var(--line); background: var(--card); color: var(--ink);
-    font: inherit; font-weight: 600; font-size: .95rem; padding: 10px 14px; border-radius: 10px;
-    cursor: pointer; text-decoration: none; min-height: 44px;
+    font: inherit; font-weight: 600; font-size: .9rem; padding: 8px 12px; border-radius: 10px;
+    cursor: pointer; text-decoration: none; min-height: 40px;
   }
   .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.danger { color: var(--danger); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .hero .row { margin-top: 16px; }
-  dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
-  dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+  .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .task { padding: 0; overflow: hidden; }
+  .task .head { padding: 14px 16px 12px; }
+  .task .title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .task .name { font-weight: 700; font-size: 1.08rem; }
+  .tag { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+  .status { margin-top: 10px; border-radius: 10px; padding: 10px 12px; }
+  .status .big { font-weight: 700; }
+  .status .small { font-size: .88rem; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+  .status.ok { background: var(--ok-bg); } .status.ok .big { color: var(--ok); }
+  .status.info { background: var(--info-bg); } .status.info .big { color: var(--info); }
+  .status.warn { background: var(--warn-bg); } .status.warn .big { color: var(--warn); }
+  .status.off, .status.wait { background: var(--off-bg); }
+  .meta { font-size: .88rem; color: var(--muted); margin-top: 10px; display: grid; gap: 3px; }
+  .meta a { overflow-wrap: anywhere; }
+  .topic { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .topic code { font-size: .85rem; }
+  .task .actions { border-top: 1px solid var(--line); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 6px; }
+
   ul.list { list-style: none; margin: 0; padding: 0; }
-  ul.list li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+  ul.list li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: .92rem; }
   ul.list li:first-child { border-top: 0; }
   ul.list .when { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: middle; background: var(--muted); }
   .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.run { background: var(--accent); }
+
   form { display: grid; gap: 14px; }
   label { display: grid; gap: 6px; font-size: .9rem; font-weight: 600; }
   label small { font-weight: 400; color: var(--muted); }
@@ -69,111 +77,114 @@
     font: inherit; font-weight: 400; color: var(--ink); background: var(--bg);
     border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 44px; width: 100%;
   }
-  input:disabled, select:disabled { opacity: .6; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
-  @media (max-width: 480px) { .grid3 { grid-template-columns: 1fr 1fr; } }
-  .note { font-size: .88rem; color: var(--muted); }
-  .lock { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 12px; font-size: .9rem; }
+  @media (max-width: 480px) { .grid3 { grid-template-columns: 1fr 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  .note { font-size: .86rem; color: var(--muted); margin: 0; }
+  .lock { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 12px; font-size: .9rem; margin-bottom: 12px; }
   .muted { color: var(--muted); }
   details summary { cursor: pointer; font-weight: 600; }
   details ol { padding-left: 20px; margin: 10px 0; }
   details li { margin: 4px 0; }
-  code { font-size: .85em; background: var(--bg); padding: 1px 5px; border-radius: 5px; }
+  code { font-size: .85em; background: var(--bg); padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+  #editor { border: 2px solid var(--accent); }
   #toast {
     position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%);
     background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: .92rem;
-    opacity: 0; pointer-events: none; transition: opacity .2s; max-width: calc(100% - 32px);
+    opacity: 0; pointer-events: none; transition: opacity .2s; max-width: calc(100% - 32px); z-index: 10;
   }
   #toast.show { opacity: 1; }
   a { color: var(--accent); }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>Hostel-Checker</h1>
-    <button class="btn" id="reload" type="button" aria-label="Neu laden">↻ Aktualisieren</button>
+    <h1>Website-Checker</h1>
+    <button class="btn" id="reload" type="button">↻ Aktualisieren</button>
   </header>
+  <p class="lead" id="lead">Lade …</p>
 
-  <section class="card hero wait" id="hero" aria-live="polite">
-    <div class="label" id="heroLabel">Lade …</div>
-    <div class="big" id="heroTitle">–</div>
-    <div class="sub" id="heroSub"></div>
-    <div class="facts">
-      <div class="fact"><div class="k">Letzte Prüfung</div><div class="v" id="factLast">–</div></div>
-      <div class="fact"><div class="k">Nächste Prüfung</div><div class="v" id="factNext">–</div></div>
-      <div class="fact"><div class="k">Status seit</div><div class="v" id="factSince">–</div></div>
-    </div>
-    <div class="row">
-      <a class="btn primary" id="bookLink" href="#" target="_blank" rel="noopener">Auf Hostelworld öffnen</a>
-    </div>
-  </section>
+  <div class="lock" id="lockNote" hidden>Nur lesen. Zum Anlegen, Ändern und für Testläufe unten bei „Zugang“ einmalig deinen GitHub-Schlüssel eintragen.</div>
 
-  <section class="card">
-    <h2>Das wird überwacht</h2>
-    <dl>
-      <dt>Hostel</dt><dd id="wName">–</dd>
-      <dt>Zeitraum</dt><dd id="wStay">–</dd>
-      <dt>Takt</dt><dd id="wInterval">–</dd>
-      <dt>Erinnerung</dt><dd id="wRemind">–</dd>
-      <dt>Endet</dt><dd id="wEnd">–</dd>
-      <dt>Push an</dt><dd>ntfy-Thema (als Secret hinterlegt)</dd>
-    </dl>
-  </section>
+  <div class="between" style="margin-bottom:12px">
+    <h2 style="margin:0">Aufgaben</h2>
+    <button class="btn primary" id="newTask" type="button" data-needs-token>+ Neue Aufgabe</button>
+  </div>
 
-  <section class="card">
-    <h2>Aktionen</h2>
-    <div class="row">
-      <button class="btn" id="actCheck" type="button" data-needs-token>Jetzt prüfen</button>
-      <button class="btn" id="actTest" type="button" data-needs-token>Test-Push senden</button>
-      <button class="btn" id="actPause" type="button" data-needs-token>Pausieren</button>
-    </div>
-    <p class="note" id="actNote"></p>
-  </section>
-
-  <section class="card">
-    <h2>Einstellungen</h2>
-    <div class="lock" id="lockNote" hidden>Zum Ändern unten bei „Zugang“ einmalig deinen GitHub-Schlüssel eintragen.</div>
-    <form id="settings" novalidate>
-      <label>Hostel-Name
-        <input id="fName" required maxlength="80">
+  <section class="card" id="editor" hidden>
+    <h2 id="editorTitle">Neue Aufgabe</h2>
+    <form id="taskForm" novalidate>
+      <label>Art
+        <select id="fType">
+          <option value="website">Website: melden, wenn sich etwas ändert</option>
+          <option value="hostelworld">Hostelworld: melden, wenn ein Bett frei wird</option>
+        </select>
       </label>
-      <label>Hostelworld-Link <small>Link zur Unterkunft. Daten und Gäste werden automatisch ergänzt.</small>
-        <input id="fUrl" type="url" required inputmode="url" autocomplete="off">
-      </label>
-      <div class="grid3">
-        <label>Anreise <input id="fIn" type="date" required></label>
-        <label>Abreise <input id="fOut" type="date" required></label>
-        <label>Gäste <input id="fGuests" type="number" min="1" max="12" required></label>
+      <label>Name <input id="fName" maxlength="60" placeholder="z. B. Konzertkarten Elbphilharmonie"></label>
+      <div data-type="website">
+        <label>Adresse der Seite <input id="fUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://…"></label>
       </div>
-      <div class="grid2">
-        <label>Prüfen alle
-          <select id="fInterval">
-            <option value="10">10 Minuten</option>
-            <option value="15">15 Minuten</option>
-            <option value="30">30 Minuten</option>
-            <option value="60">60 Minuten</option>
-          </select>
+      <div data-type="website">
+        <label>Nur diesen Bereich beobachten <small>Optional: CSS-Selektor, z. B. <code>#preis</code> oder <code>.ticket-status</code>. Leer lassen für die ganze Seite. Ein Bereich verhindert Fehlalarme durch Werbung oder Uhrzeiten.</small>
+          <input id="fSelector" autocomplete="off" spellcheck="false" placeholder="leer = ganze Seite">
         </label>
+      </div>
+      <div data-type="hostelworld">
+        <label>Hostelworld-Link <small>Link zur Unterkunft. Daten und Gäste werden automatisch ergänzt.</small>
+          <input id="fHwUrl" type="url" inputmode="url" autocomplete="off">
+        </label>
+      </div>
+      <div class="grid3" data-type="hostelworld">
+        <label>Anreise <input id="fIn" type="date"></label>
+        <label>Abreise <input id="fOut" type="date"></label>
+        <label>Gäste <input id="fGuests" type="number" min="1" max="12" value="1"></label>
+      </div>
+      <div data-type="hostelworld">
         <label>Erinnern, solange frei
           <select id="fRemind">
             <option value="30">alle 30 Minuten</option>
-            <option value="60">jede Stunde</option>
+            <option value="60" selected>jede Stunde</option>
             <option value="120">alle 2 Stunden</option>
             <option value="0">nie</option>
           </select>
         </label>
       </div>
+      <p class="note" id="editorNote">Die neue Aufgabe bekommt ein eigenes ntfy-Thema. Nach dem Speichern siehst du es in der Aufgabe und kannst es in der App abonnieren.</p>
       <div class="row">
-        <button class="btn primary" type="submit" id="saveBtn" data-needs-token>Speichern</button>
+        <button class="btn primary" type="submit" id="saveTask">Speichern</button>
+        <button class="btn" type="button" id="cancelTask">Abbrechen</button>
       </div>
-      <p class="note">Nach dem Speichern startet die nächste Prüfung mit den neuen Werten. Bei neuen Daten oder neuem Hostel bekommst du eine Bestätigung aufs Handy.</p>
     </form>
   </section>
 
+  <div id="tasks"><div class="card muted">Lade …</div></div>
+
   <section class="card">
-    <h2>Letzte Prüfungen</h2>
+    <h2>Zeitplan</h2>
+    <div class="grid2">
+      <label>Alle Aufgaben prüfen
+        <select id="fInterval" data-needs-token>
+          <option value="10">alle 10 Minuten</option>
+          <option value="15">alle 15 Minuten</option>
+          <option value="30">alle 30 Minuten</option>
+          <option value="60">stündlich</option>
+        </select>
+      </label>
+      <div style="display:grid;gap:6px;align-content:end">
+        <div class="row">
+          <button class="btn" id="saveInterval" type="button" data-needs-token>Takt speichern</button>
+          <button class="btn" id="runAll" type="button" data-needs-token>Alle jetzt prüfen</button>
+          <button class="btn" id="pauseAll" type="button" data-needs-token>Alles pausieren</button>
+        </div>
+      </div>
+    </div>
+    <p class="note" id="scheduleNote" style="margin-top:10px"></p>
+  </section>
+
+  <section class="card">
+    <h2>Letzte Läufe</h2>
     <ul class="list" id="runs"><li class="muted">Lade …</li></ul>
   </section>
 
@@ -184,9 +195,19 @@
 
   <section class="card">
     <h2>Zugang</h2>
-    <p class="note" id="tokenState">Nur lesen. Zum Ändern brauchst du einen GitHub-Schlüssel.</p>
+    <form id="ntfyForm">
+      <label>Dein ntfy-Basisthema <small>Das Thema, das als Secret <code>NTFY_TOPIC</code> hinterlegt ist. Damit zeigt die Seite die Themen der Aufgaben an und schickt Sofort-Tests direkt an ntfy. Es bleibt nur in diesem Browser.</small>
+        <input id="fNtfy" autocomplete="off" spellcheck="false" placeholder="z. B. aylen-aike-…">
+      </label>
+      <div class="row">
+        <button class="btn primary" type="submit">Thema speichern</button>
+        <button class="btn" type="button" id="ntfyClear">Entfernen</button>
+      </div>
+      <p class="note" id="ntfyState"></p>
+    </form>
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
     <form id="tokenForm">
-      <label>GitHub-Schlüssel (Fine-grained token)
+      <label>GitHub-Schlüssel (Fine-grained token) <small>Zum Anlegen und Ändern von Aufgaben und für Testläufe über GitHub.</small>
         <input id="fToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
       </label>
       <label style="display:flex;align-items:center;gap:8px;font-weight:400">
@@ -196,13 +217,14 @@
         <button class="btn primary" type="submit">Schlüssel verwenden</button>
         <button class="btn" type="button" id="tokenClear">Schlüssel entfernen</button>
       </div>
+      <p class="note" id="tokenState">Nur lesen.</p>
     </form>
     <details style="margin-top:14px">
-      <summary>So erstellst du den Schlüssel (2 Minuten)</summary>
+      <summary>So erstellst du den GitHub-Schlüssel (2 Minuten)</summary>
       <ol>
         <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Neuen Fine-grained token anlegen</a></li>
         <li>Name z. B. <code>website-checker</code>, Ablauf z. B. 30 Tage</li>
-        <li>Repository access: <b>Only select repositories</b> → <code>website-checker</code></li>
+        <li>Repository access: <b>Only select repositories</b> → <code id="repoName">website-checker</code></li>
         <li>Permissions → Repository: <b>Contents</b>, <b>Actions</b> und <b>Workflows</b> je auf <b>Read and write</b></li>
         <li>Generate token, kopieren und hier einfügen</li>
       </ol>
@@ -227,30 +249,44 @@
   const WF = "hostel-checker.yml";
   const WF_PATH = ".github/workflows/" + WF;
   const API = "https://api.github.com";
+  const NTFY = "https://ntfy.sh";
   const REPO_URL = `https://github.com/${OWNER}/${REPO}`;
-  const TOKEN_KEY = "hostel-checker-token";
+  const TOKEN_KEY = "website-checker-token";
+  const NTFY_KEY = "website-checker-ntfy";
 
   const $ = (id) => document.getElementById(id);
-  const files = {};   // {config:{sha,text,data}, workflow:{sha,text}}
-  let wfInfo = null;
   let token = null;
+  let ntfyBase = "";
+  let config = { tasks: [] };
+  let configSha = null;
+  let states = {};
+  let wfInfo = null;
+  let intervalMin = null;
   let lastRuns = [];
+  let editingId = null;
 
   // --- Hilfen ---------------------------------------------------------------
   const store = {
-    get() { try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } },
-    set(v) { try { localStorage.setItem(TOKEN_KEY, v); } catch {} },
-    clear() { try { localStorage.removeItem(TOKEN_KEY); } catch {} },
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+    del(k) { try { localStorage.removeItem(k); } catch {} },
   };
-
   const toast = (msg, ms = 3500) => {
     const t = $("toast"); t.textContent = msg; t.classList.add("show");
     clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), ms);
   };
-
+  const el = (tag, props = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "class") n.className = v;
+      else if (k === "on") for (const [ev, fn] of Object.entries(v)) n.addEventListener(ev, fn);
+      else if (k in n) n[k] = v; else n.setAttribute(k, v);
+    }
+    kids.flat().forEach((c) => c != null && n.append(c.nodeType ? c : document.createTextNode(String(c))));
+    return n;
+  };
   const b64decode = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
   const b64encode = (s) => { let bin = ""; new TextEncoder().encode(s).forEach((b) => { bin += String.fromCharCode(b); }); return btoa(bin); };
-
   const fmtDateTime = (d) => new Date(d).toLocaleString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   const fmtDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
   const ago = (d) => {
@@ -261,6 +297,9 @@
     if (h < 48) return `vor ${h} Std.`;
     return `vor ${Math.round(h / 24)} Tagen`;
   };
+  const shortUrl = (u) => { try { const x = new URL(u); return x.hostname.replace(/^www\./, "") + (x.pathname.length > 1 ? x.pathname : ""); } catch { return u; } };
+  const rand = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join("");
+  const slug = (s) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "aufgabe";
 
   async function gh(path, opts = {}) {
     const headers = { Accept: "application/vnd.github+json" };
@@ -270,24 +309,38 @@
     if (!res.ok) {
       let msg = res.statusText;
       try { msg = (await res.json()).message || msg; } catch {}
-      if (res.status === 403 && /rate limit/i.test(msg)) msg = "GitHub-Abrufgrenze erreicht. Mit Schlüssel gibt es mehr Abrufe, sonst in einer Stunde erneut versuchen.";
+      if (res.status === 403 && /rate limit/i.test(msg)) msg = "GitHub-Abrufgrenze erreicht. Mit Schlüssel gibt es mehr Abrufe, sonst später erneut versuchen.";
+      if (res.status === 409) msg = "Die Datei wurde gerade woanders geändert. Bitte neu laden und erneut speichern.";
       const err = new Error(msg); err.status = res.status; throw err;
     }
     return res.status === 204 ? null : res.json();
   }
-
   async function getFile(path) {
     const f = await gh(`/repos/${OWNER}/${REPO}/contents/${path}?ref=main`);
     return { sha: f.sha, text: b64decode(f.content) };
   }
-
   async function putFile(path, text, sha, message) {
     return gh(`/repos/${OWNER}/${REPO}/contents/${path}`, {
       method: "PUT", body: JSON.stringify({ message, content: b64encode(text), sha, branch: "main" }),
     });
   }
+  async function saveConfig(mutate, message) {
+    const fresh = await getFile("config.json");
+    const cfg = JSON.parse(fresh.text);
+    cfg.tasks = Array.isArray(cfg.tasks) ? cfg.tasks : [];
+    mutate(cfg);
+    await putFile("config.json", JSON.stringify(cfg, null, 2) + "\n", fresh.sha, message);
+    config = cfg;
+  }
+  async function dispatch(taskId, testPush) {
+    await gh(`/repos/${OWNER}/${REPO}/actions/workflows/${WF}/dispatches`, {
+      method: "POST", body: JSON.stringify({ ref: "main", inputs: { test_push: testPush ? "true" : "false", task: taskId || "" } }),
+    });
+  }
 
-  const checkUrl = (c) => `${String(c.hostel_url || "").split(/[?#]/)[0]}?from=${c.check_in}&to=${c.check_out}&guests=${c.guests}`;
+  const topicFor = (t) => (ntfyBase ? (t.topic_suffix ? `${ntfyBase}-${t.topic_suffix}` : ntfyBase) : "");
+  const hwUrl = (t) => `${String(t.hostel_url || "").split(/[?#]/)[0]}?from=${t.check_in}&to=${t.check_out}&guests=${t.guests || 1}`;
+  const taskUrl = (t) => (t.type === "hostelworld" ? hwUrl(t) : t.url);
   const cronToMinutes = (cron) => {
     if (!cron) return null;
     const m = cron.match(/^\*\/(\d+)\s/); if (m) return +m[1];
@@ -296,6 +349,7 @@
   };
   const minutesToCron = (m) => (m >= 60 ? "0 * * * *" : `*/${m} * * * *`);
   const intervalLabel = (m) => (m ? (m >= 60 ? "stündlich" : `alle ${m} Minuten`) : "unbekannt");
+  const expired = (t) => t.type === "hostelworld" && t.check_in && new Date(t.check_in + "T00:00:00") <= new Date();
 
   // --- Laden ----------------------------------------------------------------
   async function load() {
@@ -305,208 +359,281 @@
       getFile("state.json"),
       getFile(WF_PATH),
       gh(`/repos/${OWNER}/${REPO}/actions/workflows/${WF}`),
-      gh(`/repos/${OWNER}/${REPO}/actions/workflows/${WF}/runs?per_page=12`),
-      gh(`/repos/${OWNER}/${REPO}/commits?path=state.json&per_page=12`),
+      gh(`/repos/${OWNER}/${REPO}/actions/workflows/${WF}/runs?per_page=10`),
+      gh(`/repos/${OWNER}/${REPO}/commits?path=state.json&per_page=10`),
     ]);
     $("reload").disabled = false;
     const [cfgR, stateR, wfFileR, wfR, runsR, histR] = results;
     const firstErr = results.find((r) => r.status === "rejected");
-    if (firstErr && results.every((r) => r.status === "rejected")) {
-      setHero("warn", "Keine Verbindung", "Daten nicht ladbar", firstErr.reason.message);
+    if (results.every((r) => r.status === "rejected")) {
+      $("lead").textContent = "Daten nicht ladbar: " + firstErr.reason.message;
       return;
     }
-
-    let cfg = null;
     if (cfgR.status === "fulfilled") {
-      try { cfg = JSON.parse(cfgR.value.text); files.config = { ...cfgR.value, data: cfg }; } catch { cfg = null; }
+      try { config = JSON.parse(cfgR.value.text); configSha = cfgR.value.sha; } catch { config = { tasks: [] }; }
+      if (!Array.isArray(config.tasks)) config.tasks = [];
     }
-    let state = null;
-    if (stateR.status === "fulfilled") { try { state = JSON.parse(stateR.value.text); } catch {} }
-    let cron = null;
+    states = {};
+    if (stateR.status === "fulfilled") { try { states = JSON.parse(stateR.value.text).tasks || {}; } catch {} }
     if (wfFileR.status === "fulfilled") {
-      files.workflow = wfFileR.value;
-      const m = wfFileR.value.text.match(/cron:\s*"([^"]+)"/); cron = m ? m[1] : null;
+      const m = wfFileR.value.text.match(/cron:\s*"([^"]+)"/); intervalMin = cronToMinutes(m ? m[1] : null);
     }
     wfInfo = wfR.status === "fulfilled" ? wfR.value : null;
     lastRuns = runsR.status === "fulfilled" ? runsR.value.workflow_runs || [] : [];
     const commits = histR.status === "fulfilled" ? histR.value : [];
-    const intervalMin = cronToMinutes(cron);
 
-    renderHero(cfg, state, intervalMin);
-    renderWatch(cfg, intervalMin);
-    renderForm(cfg, intervalMin);
-    renderRuns(lastRuns);
+    renderLead();
+    renderTasks();
+    renderSchedule();
+    renderRuns();
     renderHistory(commits);
-    renderActions();
-    $("footer").innerHTML = "";
-    const a = document.createElement("a"); a.href = REPO_URL; a.target = "_blank"; a.rel = "noopener"; a.textContent = `${OWNER}/${REPO} auf GitHub`;
-    $("footer").append("Stand: " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " · ", a);
+    renderAccess();
+    $("footer").replaceChildren(
+      "Stand: " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " · ",
+      el("a", { href: REPO_URL, target: "_blank", rel: "noopener", textContent: `${OWNER}/${REPO} auf GitHub` }),
+    );
     if (firstErr) toast("Teilweise nicht geladen: " + firstErr.reason.message, 6000);
   }
 
-  function setHero(kind, label, title, sub) {
-    const h = $("hero"); h.className = "card hero " + kind;
-    $("heroLabel").textContent = label; $("heroTitle").textContent = title; $("heroSub").textContent = sub || "";
-  }
-
-  function renderHero(cfg, state, intervalMin) {
+  function renderLead() {
     const paused = wfInfo && wfInfo.state !== "active";
-    const ended = cfg && new Date(cfg.check_in + "T00:00:00") <= new Date();
+    const active = config.tasks.filter((t) => t.active !== false && !expired(t)).length;
     const running = lastRuns.find((r) => r.status !== "completed");
     const done = lastRuns.find((r) => r.status === "completed");
-    const status = state && state.status;
-    const fails = (state && state.fail_count) || 0;
-    const stay = cfg ? `${cfg.hostel_name} · ${fmtDate(cfg.check_in)} – ${fmtDate(cfg.check_out)}` : "";
-
-    if (paused) setHero("off", "Pausiert", "Überwachung pausiert", stay);
-    else if (ended) setHero("off", "Beendet", "Anreisetag erreicht", stay);
-    else if (status === "available") setHero("ok", "Bett frei", "Jetzt buchen!", (state.detail || "") + (stay ? " · " + stay : ""));
-    else if (fails >= 1) setHero("warn", "Prüfung gestört", `${fails} Fehlversuch${fails > 1 ? "e" : ""} in Folge`, (state.detail || "") + " Zuletzt bekannt: " + (status === "sold_out" ? "ausgebucht" : "unbekannt"));
-    else if (status === "sold_out") setHero("wait", "Wird überwacht", "Ausgebucht", stay);
-    else setHero("wait", "Wartet", "Noch keine Prüfung", stay);
-
-    $("factLast").textContent = running ? "läuft gerade …" : done ? ago(done.updated_at) : "–";
-    if (done && intervalMin && !paused && !ended) {
-      const next = new Date(new Date(done.created_at).getTime() + intervalMin * 60000);
-      const mins = Math.round((next - Date.now()) / 60000);
-      $("factNext").textContent = mins <= 0 ? "jeden Moment" : `in ca. ${mins} Min.`;
-    } else $("factNext").textContent = paused ? "pausiert" : "–";
-    $("factSince").textContent = state && state.since ? fmtDateTime(state.since) : "–";
-    $("bookLink").href = cfg ? checkUrl(cfg) : "#";
+    let txt = paused ? "Alles pausiert." : `${active} von ${config.tasks.length} Aufgaben aktiv, ${intervalLabel(intervalMin)}.`;
+    if (running) txt += " Prüfung läuft gerade …";
+    else if (done) txt += ` Letzte Prüfung ${ago(done.updated_at)}.`;
+    $("lead").textContent = txt;
   }
 
-  function renderWatch(cfg, intervalMin) {
-    if (!cfg) return;
-    $("wName").textContent = cfg.hostel_name;
-    $("wStay").textContent = `${fmtDate(cfg.check_in)} – ${fmtDate(cfg.check_out)}, ${cfg.guests} ${cfg.guests == 1 ? "Person" : "Personen"}`;
-    $("wInterval").textContent = intervalLabel(intervalMin) + " (GitHub startet oft einige Minuten später)";
-    const r = +cfg.remind_minutes;
-    $("wRemind").textContent = r > 0 ? (r === 60 ? "solange frei, jede Stunde" : `solange frei, alle ${r > 60 ? r / 60 + " Std." : r + " Min."}`) : "keine, nur einmal bei Freiwerden";
-    $("wEnd").textContent = `automatisch am ${fmtDate(cfg.check_in)}`;
+  function statusBox(t, st) {
+    const paused = (wfInfo && wfInfo.state !== "active") || t.active === false;
+    if (expired(t)) return ["off", "Beendet", "Anreisetag erreicht"];
+    if (paused) return ["off", "Pausiert", t.active === false ? "Diese Aufgabe ist pausiert." : "Die ganze Überwachung ist pausiert."];
+    if (!st) return ["wait", "Wartet auf erste Prüfung", "Startet mit dem nächsten Lauf."];
+    if ((st.fail_count || 0) > 0) return ["warn", `Prüfung gestört (${st.fail_count}× in Folge)`, st.error_detail || ""];
+    if (t.type === "hostelworld") {
+      if (st.status === "available") return ["ok", "Bett frei – jetzt buchen!", st.detail || ""];
+      if (st.status === "sold_out") return ["info", "Ausgebucht – wird überwacht", st.since ? `Seit ${fmtDateTime(st.since)}` : ""];
+    } else if (st.hash) {
+      if (st.last_change) return ["ok", `Geändert ${ago(st.last_change)}`, `${fmtDateTime(st.last_change)} · ${st.detail || ""}`];
+      return ["info", "Unverändert – wird überwacht", st.since ? `Ausgangsstand vom ${fmtDateTime(st.since)}` : ""];
+    }
+    return ["wait", "Wartet auf erste Prüfung", ""];
   }
 
-  function renderForm(cfg, intervalMin) {
-    if (!cfg || document.activeElement && $("settings").contains(document.activeElement)) return;
-    $("fName").value = cfg.hostel_name || "";
-    $("fUrl").value = String(cfg.hostel_url || "").split(/[?#]/)[0];
-    $("fIn").value = cfg.check_in || "";
-    $("fOut").value = cfg.check_out || "";
-    $("fGuests").value = cfg.guests || 1;
+  function renderTasks() {
+    const wrap = $("tasks"); wrap.replaceChildren();
+    if (!config.tasks.length) {
+      wrap.append(el("div", { class: "card muted" }, "Noch keine Aufgaben. Leg mit „+ Neue Aufgabe“ los."));
+      return;
+    }
+    config.tasks.forEach((t) => {
+      const st = states[t.id];
+      const [kind, big, small] = statusBox(t, st);
+      const url = taskUrl(t);
+      const topic = topicFor(t);
+      const meta = el("div", { class: "meta" },
+        el("div", {}, el("a", { href: url, target: "_blank", rel: "noopener", textContent: shortUrl(url) })),
+        t.type === "hostelworld"
+          ? el("div", {}, `${fmtDate(t.check_in)} – ${fmtDate(t.check_out)}, ${t.guests || 1} ${(t.guests || 1) == 1 ? "Person" : "Personen"}`)
+          : el("div", {}, t.selector ? ["Bereich: ", el("code", { textContent: t.selector })] : "Ganze Seite"),
+        el("div", { class: "topic" }, "ntfy-Thema: ",
+          topic
+            ? [el("code", { textContent: topic }), el("button", { class: "btn", type: "button", textContent: "Kopieren", style: "min-height:30px;padding:3px 8px", on: { click: () => copy(topic) } })]
+            : el("span", { textContent: "unten bei „Zugang“ das Basisthema eintragen, dann steht es hier" })),
+      );
+      const needs = (b) => { b.dataset.needsToken = ""; return b; };
+      const actions = el("div", { class: "actions" },
+        el("button", { class: "btn", type: "button", textContent: "Test-Push (sofort)", disabled: !topic, title: topic ? "" : "Basisthema bei „Zugang“ eintragen", on: { click: (e) => directTest(e.currentTarget, t) } }),
+        needs(el("button", { class: "btn", type: "button", textContent: "Testlauf über GitHub", on: { click: (e) => guarded(e.currentTarget, async () => { await dispatch(t.id, true); toast(`Testlauf für „${t.name}“ gestartet. Push in ca. 1–2 Minuten.`); setTimeout(load, 8000); }) } })),
+        needs(el("button", { class: "btn", type: "button", textContent: "Bearbeiten", on: { click: () => openEditor(t) } })),
+        needs(el("button", { class: "btn", type: "button", textContent: t.active === false ? "Aktivieren" : "Pausieren", on: { click: (e) => guarded(e.currentTarget, () => toggleTask(t)) } })),
+        needs(el("button", { class: "btn danger", type: "button", textContent: "Löschen", on: { click: (e) => guarded(e.currentTarget, () => deleteTask(t)) } })),
+      );
+      wrap.append(el("section", { class: "card task" },
+        el("div", { class: "head" },
+          el("div", { class: "title" }, el("span", { class: "name", textContent: t.name || t.id }), el("span", { class: "tag", textContent: t.type === "hostelworld" ? "Hostelworld" : "Website" })),
+          el("div", { class: "status " + kind }, el("div", { class: "big", textContent: big }), small ? el("div", { class: "small", textContent: small }) : null),
+          meta,
+        ),
+        actions,
+      ));
+    });
+  }
+
+  function renderSchedule() {
     if (intervalMin) $("fInterval").value = String(intervalMin);
-    $("fRemind").value = String(cfg.remind_minutes ?? 60);
+    const paused = wfInfo && wfInfo.state !== "active";
+    $("pauseAll").textContent = paused ? "Alles fortsetzen" : "Alles pausieren";
+    $("scheduleNote").textContent = "GitHub startet geplante Läufe oft einige Minuten später als eingestellt. Ein Lauf prüft alle aktiven Aufgaben nacheinander.";
   }
 
-  function renderRuns(runs) {
-    const ul = $("runs"); ul.innerHTML = "";
-    if (!runs.length) { ul.innerHTML = '<li class="muted">Noch keine Läufe.</li>'; return; }
-    runs.slice(0, 8).forEach((r) => {
-      const li = document.createElement("li");
-      const left = document.createElement("span");
-      const dot = document.createElement("span"); dot.className = "dot";
-      let text;
-      if (r.status !== "completed") { dot.classList.add("run"); text = "läuft"; }
-      else if (r.conclusion === "success") { dot.classList.add("ok"); text = "geprüft"; }
-      else { dot.classList.add("warn"); text = r.conclusion === "cancelled" ? "abgebrochen" : "technischer Fehler"; }
-      const a = document.createElement("a"); a.href = r.html_url; a.target = "_blank"; a.rel = "noopener";
-      a.textContent = text + (r.event === "schedule" ? "" : " (manuell)");
-      left.append(dot, a);
-      const when = document.createElement("span"); when.className = "when"; when.textContent = fmtDateTime(r.created_at);
-      li.append(left, when); ul.append(li);
+  function renderRuns() {
+    const ul = $("runs"); ul.replaceChildren();
+    if (!lastRuns.length) { ul.append(el("li", { class: "muted" }, "Noch keine Läufe.")); return; }
+    lastRuns.slice(0, 8).forEach((r) => {
+      let cls = "ok", text = "geprüft";
+      if (r.status !== "completed") { cls = "run"; text = "läuft"; }
+      else if (r.conclusion !== "success") { cls = "warn"; text = r.conclusion === "cancelled" ? "abgebrochen" : "technischer Fehler"; }
+      const how = r.event === "schedule" ? "" : " (manuell)";
+      ul.append(el("li", {},
+        el("span", {}, el("span", { class: "dot " + cls }), el("a", { href: r.html_url, target: "_blank", rel: "noopener", textContent: text + how })),
+        el("span", { class: "when", textContent: fmtDateTime(r.created_at) })));
     });
   }
 
   function renderHistory(commits) {
-    const ul = $("history"); ul.innerHTML = "";
-    const labels = { available: "Bett frei", sold_out: "ausgebucht", error: "Fehler" };
+    const ul = $("history"); ul.replaceChildren();
     const items = commits.map((c) => {
-      const msg = (c.commit && c.commit.message || "").split("\n")[0];
-      const m = msg.match(/^Status:\s*(\w+)\s*\|?\s*(.*)$/);
-      return { when: c.commit.author.date, status: m ? m[1] : null, text: m ? (labels[m[1]] || m[1]) + (m[2] ? " – " + m[2] : "") : msg, url: c.html_url };
-    }).filter((i) => i.text);
-    if (!items.length) { ul.innerHTML = '<li class="muted">Noch keine Statusänderungen.</li>'; return; }
-    items.slice(0, 8).forEach((i) => {
-      const li = document.createElement("li");
-      const left = document.createElement("span");
-      const dot = document.createElement("span"); dot.className = "dot" + (i.status === "available" ? " ok" : i.status === "error" ? " warn" : "");
-      left.append(dot, document.createTextNode(i.text));
-      const when = document.createElement("span"); when.className = "when"; when.textContent = fmtDateTime(i.when);
-      li.append(left, when); ul.append(li);
-    });
+      const msg = ((c.commit && c.commit.message) || "").split("\n")[0];
+      return { when: c.commit.author.date, text: msg.replace(/^Status:\s*/, "") };
+    }).filter((i) => i.text && i.text !== "Status aktualisiert");
+    if (!items.length) { ul.append(el("li", { class: "muted" }, "Noch keine Änderungen.")); return; }
+    items.slice(0, 8).forEach((i) => ul.append(el("li", {},
+      el("span", { textContent: i.text }), el("span", { class: "when", textContent: fmtDateTime(i.when) }))));
   }
 
-  function renderActions() {
+  function renderAccess() {
     const can = !!token;
     document.querySelectorAll("[data-needs-token]").forEach((b) => { b.disabled = !can; });
-    document.querySelectorAll("#settings input, #settings select").forEach((i) => { i.disabled = !can; });
     $("lockNote").hidden = can;
-    const paused = wfInfo && wfInfo.state !== "active";
-    $("actPause").textContent = paused ? "Fortsetzen" : "Pausieren";
-    $("actNote").textContent = can ? "" : "Aktionen brauchen einen Schlüssel (siehe „Zugang“).";
+    $("repoName").textContent = REPO;
+    $("ntfyState").textContent = ntfyBase ? `Gespeichert: ${ntfyBase}` : "Noch nicht eingetragen.";
+    if (!can && !$("editor").hidden) closeEditor();
   }
 
   // --- Aktionen -------------------------------------------------------------
-  async function dispatch(testPush) {
-    await gh(`/repos/${OWNER}/${REPO}/actions/workflows/${WF}/dispatches`, {
-      method: "POST", body: JSON.stringify({ ref: "main", inputs: { test_push: testPush ? "true" : "false" } }),
+  async function guarded(btn, fn) {
+    const before = btn.disabled; btn.disabled = true;
+    try { await fn(); } catch (e) { toast("Fehler: " + e.message, 6000); }
+    finally { btn.disabled = before; }
+  }
+
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); toast("Kopiert. In der ntfy-App auf + tippen und einfügen."); }
+    catch { prompt("Zum Kopieren:", text); }
+  }
+
+  async function directTest(btn, t) {
+    const topic = topicFor(t);
+    if (!topic) return toast("Bitte zuerst bei „Zugang“ das Basisthema eintragen.");
+    await guarded(btn, async () => {
+      const res = await fetch(NTFY + "/", {
+        method: "POST",
+        body: JSON.stringify({ topic, title: `Test: ${t.name}`, message: "Sofort-Test von der Steuerseite. Wenn du das liest, ist das Thema richtig abonniert.", tags: ["test_tube"], click: taskUrl(t) }),
+      });
+      if (!res.ok) throw new Error(`ntfy antwortet mit ${res.status}`);
+      toast("Gesendet. Die Nachricht sollte in wenigen Sekunden auf dem iPhone sein.");
     });
   }
 
-  async function guarded(btn, fn) {
-    btn.disabled = true;
-    try { await fn(); } catch (e) { toast("Fehler: " + e.message, 6000); }
-    finally { btn.disabled = !token; }
+  async function toggleTask(t) {
+    const on = t.active === false;
+    await saveConfig((cfg) => { const x = cfg.tasks.find((y) => y.id === t.id); if (x) x.active = on; }, `${on ? "Aktiviert" : "Pausiert"}: ${t.name}`);
+    toast(on ? `„${t.name}“ ist wieder aktiv.` : `„${t.name}“ ist pausiert.`);
+    renderTasks(); renderLead(); renderAccess();
   }
 
-  $("actCheck").addEventListener("click", (e) => guarded(e.currentTarget, async () => {
-    await dispatch(false); toast("Prüfung gestartet. Ergebnis in ca. 2 Minuten."); setTimeout(load, 6000);
-  }));
-  $("actTest").addEventListener("click", (e) => guarded(e.currentTarget, async () => {
-    await dispatch(true); toast("Test-Push kommt in ca. 1–2 Minuten."); setTimeout(load, 6000);
-  }));
-  $("actPause").addEventListener("click", (e) => guarded(e.currentTarget, async () => {
-    const paused = wfInfo && wfInfo.state !== "active";
-    await gh(`/repos/${OWNER}/${REPO}/actions/workflows/${WF}/${paused ? "enable" : "disable"}`, { method: "PUT" });
-    toast(paused ? "Überwachung läuft wieder." : "Überwachung pausiert."); await load();
-  }));
+  async function deleteTask(t) {
+    if (!confirm(`Aufgabe „${t.name}“ wirklich löschen? Der bisherige Stand dieser Aufgabe geht dabei verloren.`)) return;
+    await saveConfig((cfg) => { cfg.tasks = cfg.tasks.filter((y) => y.id !== t.id); }, `Gelöscht: ${t.name}`);
+    toast(`„${t.name}“ gelöscht.`);
+    renderTasks(); renderLead(); renderAccess();
+  }
 
-  $("settings").addEventListener("submit", (e) => {
+  // --- Editor ---------------------------------------------------------------
+  function showTypeFields() {
+    const type = $("fType").value;
+    document.querySelectorAll("[data-type]").forEach((n) => { n.hidden = n.dataset.type !== type; });
+  }
+  function openEditor(t) {
+    editingId = t ? t.id : null;
+    $("editorTitle").textContent = t ? `Bearbeiten: ${t.name}` : "Neue Aufgabe";
+    $("fType").value = t ? t.type || "website" : "website";
+    $("fType").disabled = !!t;
+    $("fName").value = t ? t.name || "" : "";
+    $("fUrl").value = t && t.type !== "hostelworld" ? t.url || "" : "";
+    $("fSelector").value = t ? t.selector || "" : "";
+    $("fHwUrl").value = t && t.type === "hostelworld" ? String(t.hostel_url || "").split(/[?#]/)[0] : "";
+    $("fIn").value = t && t.check_in || "";
+    $("fOut").value = t && t.check_out || "";
+    $("fGuests").value = t && t.guests || 1;
+    $("fRemind").value = String(t && t.remind_minutes != null ? t.remind_minutes : 60);
+    $("editorNote").textContent = t
+      ? "Ändern sich Adresse, Bereich oder Daten, startet die Aufgabe mit einem neuen Ausgangsstand. Das ntfy-Thema bleibt gleich."
+      : "Die neue Aufgabe bekommt ein eigenes ntfy-Thema. Nach dem Speichern siehst du es in der Aufgabe und kannst es in der App abonnieren.";
+    showTypeFields();
+    $("editor").hidden = false;
+    $("editor").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("fName").focus({ preventScroll: true });
+  }
+  function closeEditor() { $("editor").hidden = true; editingId = null; }
+
+  function readForm() {
+    const type = $("fType").value;
+    const name = $("fName").value.trim();
+    if (!name) throw new Error("Bitte einen Namen angeben.");
+    if (type === "website") {
+      const url = $("fUrl").value.trim();
+      if (!/^https?:\/\/[^\s]+\.[^\s]+/i.test(url)) throw new Error("Bitte eine vollständige Adresse mit https:// angeben.");
+      const selector = $("fSelector").value.trim();
+      if (selector) { try { document.createDocumentFragment().querySelector(selector); } catch { throw new Error("Der Bereich ist kein gültiger CSS-Selektor."); } }
+      return { type, name, url, selector };
+    }
+    const hostel_url = $("fHwUrl").value.trim().split(/[?#]/)[0];
+    const check_in = $("fIn").value, check_out = $("fOut").value;
+    const guests = parseInt($("fGuests").value, 10);
+    const today = new Date().toISOString().slice(0, 10);
+    if (!/^https:\/\/([a-z0-9-]+\.)*hostelworld\.com\/.*\/\d{3,}$/i.test(hostel_url)) throw new Error("Bitte einen Hostelworld-Link zu einer Unterkunft einfügen (endet mit der Hostel-Nummer).");
+    if (!check_in || !check_out || check_out <= check_in) throw new Error("Abreise muss nach der Anreise liegen.");
+    if (check_in <= today) throw new Error("Die Anreise muss in der Zukunft liegen.");
+    if (!(guests >= 1 && guests <= 12)) throw new Error("Gäste: 1 bis 12.");
+    return { type, name, hostel_url, check_in, check_out, guests, remind_minutes: parseInt($("fRemind").value, 10) };
+  }
+
+  $("fType").addEventListener("change", showTypeFields);
+  $("newTask").addEventListener("click", () => openEditor(null));
+  $("cancelTask").addEventListener("click", closeEditor);
+  $("taskForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    guarded($("saveBtn"), async () => {
-      const url = $("fUrl").value.trim().split(/[?#]/)[0];
-      const cfg = {
-        hostel_name: $("fName").value.trim(),
-        hostel_url: url,
-        check_in: $("fIn").value,
-        check_out: $("fOut").value,
-        guests: parseInt($("fGuests").value, 10),
-        remind_minutes: parseInt($("fRemind").value, 10),
-      };
-      const today = new Date().toISOString().slice(0, 10);
-      if (!cfg.hostel_name) throw new Error("Bitte einen Hostel-Namen angeben.");
-      if (!/^https:\/\/([a-z0-9-]+\.)*hostelworld\.com\/.*\/\d{3,}$/i.test(url)) throw new Error("Bitte einen Hostelworld-Link zu einer Unterkunft einfügen (endet mit der Hostel-Nummer).");
-      if (!cfg.check_in || !cfg.check_out || cfg.check_out <= cfg.check_in) throw new Error("Abreise muss nach der Anreise liegen.");
-      if (cfg.check_in <= today) throw new Error("Die Anreise muss in der Zukunft liegen.");
-      if (!(cfg.guests >= 1 && cfg.guests <= 12)) throw new Error("Gäste: 1 bis 12.");
-
-      let changed = false;
-      const before = files.config ? JSON.stringify(files.config.data) : "";
-      if (JSON.stringify(cfg) !== before) {
-        const fresh = await getFile("config.json");
-        await putFile("config.json", JSON.stringify(cfg, null, 2) + "\n", fresh.sha, `Einstellungen: ${cfg.hostel_name}, ${cfg.check_in} bis ${cfg.check_out}, ${cfg.guests} Gast/Gäste`);
-        changed = true;
+    guarded($("saveTask"), async () => {
+      const data = readForm();
+      if (editingId) {
+        await saveConfig((cfg) => {
+          const x = cfg.tasks.find((y) => y.id === editingId);
+          if (!x) throw new Error("Aufgabe nicht mehr vorhanden.");
+          Object.assign(x, data);
+        }, `Geändert: ${data.name}`);
+        toast("Gespeichert. Gilt ab dem nächsten Lauf.");
+      } else {
+        const id = `${slug(data.name)}-${rand(4)}`;
+        const task = { id, active: true, topic_suffix: id, ...data };
+        await saveConfig((cfg) => { cfg.tasks.push(task); }, `Neue Aufgabe: ${data.name}`);
+        const topic = topicFor(task);
+        toast(topic ? `Angelegt. Abonniere in ntfy: ${topic}` : "Angelegt. Trag bei „Zugang“ das Basisthema ein, dann siehst du das ntfy-Thema.", 8000);
       }
-      const wantMin = parseInt($("fInterval").value, 10);
-      const wf = await getFile(WF_PATH);
-      const m = wf.text.match(/cron:\s*"([^"]+)"/);
-      if (m && cronToMinutes(m[1]) !== wantMin) {
-        const text = wf.text.replace(/cron:\s*"[^"]+"/, `cron: "${minutesToCron(wantMin)}"`);
-        await putFile(WF_PATH, text, wf.sha, `Takt: ${intervalLabel(wantMin)}`);
-        changed = true;
-      }
-      toast(changed ? "Gespeichert. Gilt ab der nächsten Prüfung." : "Keine Änderungen.");
-      if (changed) setTimeout(load, 1500);
+      closeEditor(); renderTasks(); renderLead(); renderAccess();
     });
   });
+
+  $("saveInterval").addEventListener("click", (e) => guarded(e.currentTarget, async () => {
+    const want = parseInt($("fInterval").value, 10);
+    const wf = await getFile(WF_PATH);
+    const m = wf.text.match(/cron:\s*"([^"]+)"/);
+    if (!m) throw new Error("Zeitplan in der Workflow-Datei nicht gefunden.");
+    if (cronToMinutes(m[1]) === want) return toast("Keine Änderung.");
+    await putFile(WF_PATH, wf.text.replace(/cron:\s*"[^"]+"/, `cron: "${minutesToCron(want)}"`), wf.sha, `Takt: ${intervalLabel(want)}`);
+    intervalMin = want; renderLead(); toast(`Takt gespeichert: ${intervalLabel(want)}.`);
+  }));
+  $("runAll").addEventListener("click", (e) => guarded(e.currentTarget, async () => {
+    await dispatch("", false); toast("Prüfung aller Aufgaben gestartet. Ergebnis in ca. 2 Minuten."); setTimeout(load, 8000);
+  }));
+  $("pauseAll").addEventListener("click", (e) => guarded(e.currentTarget, async () => {
+    const paused = wfInfo && wfInfo.state !== "active";
+    await gh(`/repos/${OWNER}/${REPO}/actions/workflows/${WF}/${paused ? "enable" : "disable"}`, { method: "PUT" });
+    toast(paused ? "Überwachung läuft wieder." : "Alles pausiert."); await load();
+  }));
 
   // --- Zugang ---------------------------------------------------------------
   async function applyToken(t, remember) {
@@ -514,39 +641,47 @@
     try {
       const repo = await gh(`/repos/${OWNER}/${REPO}`);
       if (repo.permissions && !repo.permissions.push) throw new Error("Schlüssel hat keine Schreibrechte für dieses Repo.");
-      if (remember) store.set(t);
-      $("tokenState").textContent = "Schlüssel aktiv. Du kannst Einstellungen ändern und Aktionen starten.";
+      if (remember) store.set(TOKEN_KEY, t);
+      $("tokenState").textContent = "Schlüssel aktiv. Du kannst Aufgaben anlegen, ändern und Testläufe starten.";
       $("fToken").value = "";
-      renderActions();
+      renderAccess(); renderTasks(); renderAccess();
       return true;
     } catch (e) {
-      token = null; renderActions();
+      token = null; renderAccess();
       $("tokenState").textContent = "Schlüssel abgelehnt: " + e.message;
       return false;
     }
   }
-
   $("tokenForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const t = $("fToken").value.trim();
-    if (!t) return;
-    if (await applyToken(t, $("fRemember").checked)) { toast("Schlüssel aktiv."); load(); }
+    if (t && await applyToken(t, $("fRemember").checked)) { toast("Schlüssel aktiv."); load(); }
   });
   $("tokenClear").addEventListener("click", () => {
-    store.clear(); token = null; renderActions();
+    store.del(TOKEN_KEY); token = null; renderAccess(); renderTasks(); renderAccess();
     $("tokenState").textContent = "Schlüssel entfernt. Nur lesen.";
     toast("Schlüssel von diesem Gerät entfernt.");
+  });
+  $("ntfyForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = $("fNtfy").value.trim().replace(/^https?:\/\/ntfy\.sh\//, "");
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(v)) return toast("Nur Buchstaben, Ziffern, - und _ erlaubt.");
+    ntfyBase = v; store.set(NTFY_KEY, v); $("fNtfy").value = "";
+    renderTasks(); renderAccess(); toast("Basisthema gespeichert.");
+  });
+  $("ntfyClear").addEventListener("click", () => {
+    ntfyBase = ""; store.del(NTFY_KEY); renderTasks(); renderAccess(); toast("Basisthema entfernt.");
   });
   $("reload").addEventListener("click", load);
 
   // --- Start ----------------------------------------------------------------
   (async () => {
-    const saved = store.get();
+    ntfyBase = store.get(NTFY_KEY) || "";
+    const saved = store.get(TOKEN_KEY);
     if (saved) await applyToken(saved, false);
-    renderActions();
+    renderAccess();
     await load();
-    // Ohne Schlüssel erlaubt GitHub nur 60 Abrufe pro Stunde -> sparsam aktualisieren
-    setInterval(() => { if (!document.hidden) load(); }, token ? 2 * 60000 : 10 * 60000);
+    setInterval(() => { if (!document.hidden && $("editor").hidden) load(); }, token ? 2 * 60000 : 10 * 60000);
   })();
 })();
 </script>
