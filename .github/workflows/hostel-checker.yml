@@ -1,8 +1,10 @@
 name: Hostel-Checker
 
+# Einstellungen (Hostel, Daten, Gaeste, Erinnerung) stehen in config.json.
+# Den Takt unten aendert die Steuerseite automatisch.
 on:
   schedule:
-    - cron: "*/10 * * * *"   # alle 10 Minuten (GitHub startet oft einige Minuten verspaetet)
+    - cron: "*/10 * * * *"
   workflow_dispatch:
     inputs:
       test_push:
@@ -16,13 +18,6 @@ permissions:
 concurrency:
   group: hostel-checker
   cancel-in-progress: false
-
-env:
-  HOSTEL_URL: "https://www.german.hostelworld.com/pwa/hosteldetails.php/Aylen-Aike-Hostel/El-Chalten/40204?from=2027-01-17&to=2027-01-21&guests=1"
-  HOSTEL_NAME: "Aylen-Aike Hostel"
-  STAY_LABEL: "17.–21.01.2027, 1 Person"
-  CHECK_IN: "2027-01-17"
-  REMIND_MINUTES: "60"
 
 jobs:
   check:
@@ -59,7 +54,8 @@ jobs:
             git config user.name "hostel-checker"
             git config user.email "hostel-checker@users.noreply.github.com"
             git add state.json
-            git commit -m "Status aktualisiert"
+            git commit -m "Status: $(python -c 'import json; s = json.load(open("state.json")); print(s.get("status", "?"), "|", s.get("detail", ""))')"
+            git pull --rebase --quiet
             git push
           fi
 
