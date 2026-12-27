@@ -1,8 +1,16 @@
 {
-  "hostel_name": "Aylen-Aike Hostel",
-  "hostel_url": "https://www.german.hostelworld.com/pwa/hosteldetails.php/Aylen-Aike-Hostel/El-Chalten/40204",
-  "check_in": "2027-01-17",
-  "check_out": "2027-01-21",
-  "guests": 1,
-  "remind_minutes": 60
+  "tasks": [
+    {
+      "id": "aylen-aike",
+      "type": "hostelworld",
+      "name": "Aylen-Aike Hostel",
+      "active": true,
+      "topic_suffix": "",
+      "hostel_url": "https://www.german.hostelworld.com/pwa/hosteldetails.php/Aylen-Aike-Hostel/El-Chalten/40204",
+      "check_in": "2027-01-17",
+      "check_out": "2027-01-21",
+      "guests": 1,
+      "remind_minutes": 60
+    }
+  ]
 }
