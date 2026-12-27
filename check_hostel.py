@@ -6,7 +6,7 @@ Prueft, ob auf Hostelworld fuer einen Zeitraum ein Bett frei ist, und schickt
 bei Aenderungen eine Push-Nachricht ueber ntfy aufs Handy.
 
 Laeuft in GitHub Actions (siehe .github/workflows/hostel-checker.yml).
-Einstellungen kommen aus Umgebungsvariablen, die der Workflow setzt.
+Einstellungen stehen in config.json (bearbeitbar ueber die Steuerseite in docs/).
 
 Erkennung, in dieser Reihenfolge:
 1. Die Antwort der Hostelworld-Schnittstelle, die die Seite beim Laden abruft
@@ -27,20 +27,45 @@ import urllib.request
 from pathlib import Path
 
 # --- Einstellungen ----------------------------------------------------------
-HOSTEL_URL = os.environ["HOSTEL_URL"]
-HOSTEL_NAME = os.environ.get("HOSTEL_NAME", "Hostel")
-STAY_LABEL = os.environ.get("STAY_LABEL", "")
-CHECK_IN = dt.date.fromisoformat(os.environ.get("CHECK_IN", "2027-01-17"))
-NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
-NTFY_SERVER = os.environ.get("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
-REMIND_MINUTES = int(os.environ.get("REMIND_MINUTES", "60"))       # Erinnerung, solange frei
-FAILS_BEFORE_ALERT = int(os.environ.get("FAILS_BEFORE_ALERT", "3"))  # Fehler in Folge bis Warnung
-TEST_PUSH = os.environ.get("TEST_PUSH", "").lower() == "true"
-
+CONFIG_FILE = Path("config.json")
 STATE_FILE = Path("state.json")
 DEBUG_DIR = Path("debug")
 
-_m = re.search(r"/(\d{3,})(?:[/?#]|$)", HOSTEL_URL)
+
+def _load_config() -> dict:
+    try:
+        return json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        print(f"config.json nicht lesbar ({exc}), nutze Umgebungsvariablen.")
+        return {}
+
+
+CFG = _load_config()
+
+
+def _get(key: str, env: str, default: str = "") -> str:
+    value = CFG.get(key)
+    if value is None or value == "":
+        value = os.environ.get(env, default)
+    return str(value)
+
+
+HOSTEL_NAME = _get("hostel_name", "HOSTEL_NAME", "Hostel")
+BASE_URL = _get("hostel_url", "HOSTEL_URL").split("?")[0].split("#")[0]
+CHECK_IN = dt.date.fromisoformat(_get("check_in", "CHECK_IN"))
+CHECK_OUT = dt.date.fromisoformat(_get("check_out", "CHECK_OUT"))
+GUESTS = int(_get("guests", "GUESTS", "1"))
+REMIND_MINUTES = int(_get("remind_minutes", "REMIND_MINUTES", "60"))  # 0 = keine Erinnerung
+FAILS_BEFORE_ALERT = int(os.environ.get("FAILS_BEFORE_ALERT", "3"))   # Fehler in Folge bis Warnung
+NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
+NTFY_SERVER = os.environ.get("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
+TEST_PUSH = os.environ.get("TEST_PUSH", "").lower() == "true"
+
+HOSTEL_URL = f"{BASE_URL}?from={CHECK_IN}&to={CHECK_OUT}&guests={GUESTS}"
+STAY_LABEL = f"{CHECK_IN:%d.%m.}–{CHECK_OUT:%d.%m.%Y}, {GUESTS} {'Person' if GUESTS == 1 else 'Personen'}"
+CONFIG_KEY = f"{BASE_URL}|{CHECK_IN}|{CHECK_OUT}|{GUESTS}"
+
+_m = re.search(r"/(\d{3,})(?:[/?#]|$)", BASE_URL)
 PROPERTY_ID = _m.group(1) if _m else None
 
 BLOCK_PATTERNS = [
@@ -262,7 +287,8 @@ def decide_and_notify(state: dict, result: dict) -> dict:
         due = (
             prev != "available"
             or not last
-            or (t - dt.datetime.fromisoformat(last)).total_seconds() >= REMIND_MINUTES * 60
+            or (REMIND_MINUTES > 0
+                and (t - dt.datetime.fromisoformat(last)).total_seconds() >= REMIND_MINUTES * 60)
         )
         if due:
             title = f"Bett frei: {HOSTEL_NAME}" if prev != "available" else f"Immer noch frei: {HOSTEL_NAME}"
@@ -315,6 +341,9 @@ def main() -> int:
         return 0
 
     state = load_state()
+    if state.get("config_key") != CONFIG_KEY:
+        print("Einstellungen geändert oder erster Lauf: Status wird neu aufgebaut.")
+        state = {"config_key": CONFIG_KEY}
     try:
         result = check()
     except Exception as exc:  # noqa: BLE001
