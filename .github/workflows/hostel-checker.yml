@@ -1,6 +1,6 @@
-name: Hostel-Checker
+name: Website-Checker
 
-# Einstellungen (Hostel, Daten, Gaeste, Erinnerung) stehen in config.json.
+# Aufgaben stehen in config.json und werden ueber die Steuerseite (docs/) gepflegt.
 # Den Takt unten aendert die Steuerseite automatisch.
 on:
   schedule:
@@ -11,6 +11,10 @@ on:
         description: "Test-Benachrichtigung senden"
         type: boolean
         default: false
+      task:
+        description: "Nur diese Aufgabe (ID), leer = alle"
+        type: string
+        default: ""
 
 permissions:
   contents: write   # zum Speichern von state.json
@@ -22,7 +26,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -42,19 +46,20 @@ jobs:
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
 
-      - name: Verfuegbarkeit pruefen
+      - name: Aufgaben pruefen
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           TEST_PUSH: ${{ inputs.test_push }}
+          ONLY_TASK: ${{ inputs.task }}
         run: python check_hostel.py
 
       - name: Status speichern
         run: |
           if [ -n "$(git status --porcelain state.json)" ]; then
-            git config user.name "hostel-checker"
-            git config user.email "hostel-checker@users.noreply.github.com"
+            git config user.name "website-checker"
+            git config user.email "website-checker@users.noreply.github.com"
             git add state.json
-            git commit -m "Status: $(python -c 'import json; s = json.load(open("state.json")); print(s.get("status", "?"), "|", s.get("detail", ""))')"
+            if [ -f commit_msg.txt ]; then git commit -F commit_msg.txt; else git commit -m "Status aktualisiert"; fi
             git pull --rebase --quiet
             git push
           fi
